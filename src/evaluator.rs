@@ -150,7 +150,7 @@ impl Evaluator {
             Ok(Value::String(result))
           }
           (BinaryOp::Add, Value::List(mut a), Value::List(b)) => {
-            a.extend(b);
+            a.append(b);
             Ok(Value::List(a))
           }
           (_, lhs_value, rhs_value) => {
@@ -263,10 +263,10 @@ impl Evaluator {
         }
       }
       Expression::List(list) => {
-        let mut evaluated_list = Vec::with_capacity(list.len());
+        let mut evaluated_list = List::new();
 
         for item in list {
-          evaluated_list.push(self.evaluate_expression(item)?);
+          evaluated_list.push_back(self.evaluate_expression(item)?);
         }
 
         Ok(Value::List(evaluated_list))
@@ -287,7 +287,7 @@ impl Evaluator {
           ));
         }
 
-        Ok(list.into_iter().nth(index).unwrap())
+        Ok(list[index].clone())
       }
       Expression::Null => Ok(Value::Null),
       Expression::Number(number) => Ok(Value::Number(number.clone())),

@@ -33,14 +33,14 @@ builtin! {
       }
 
       let mut current = start;
-      let mut result = Vec::new();
+      let mut result = List::new();
 
       while if step > 0 {
         current < end
       } else {
         current > end
       } {
-        result.push(Value::Number(Number::from(current)));
+        result.push_back(Value::Number(Number::from(current)));
 
         let Some(next) = current.checked_add(step) else {
           break;

@@ -2328,6 +2328,22 @@ fn list_access_with_comparison() -> Result {
 }
 
 #[test]
+fn list_assignment_copies_value() -> Result {
+  Test::new()?
+    .program(indoc! {
+      "
+      foo = [1, 2]
+      bar = foo
+      bar[0] = 3
+      baz = append(foo, 4)
+      println(foo, bar, baz)
+      "
+    })
+    .expected_stdout(Exact("[1, 2] [3, 2] [1, 2, 4]\n"))
+    .run()
+}
+
+#[test]
 fn list_concatenation() -> Result {
   Test::new()?
     .program(indoc! {
