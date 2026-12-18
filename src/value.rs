@@ -4,7 +4,7 @@ use super::*;
 pub enum Value {
   Boolean(bool),
   Function(Function),
-  List(Vec<Self>),
+  List(List),
   Null,
   Number(Number),
   String(String),
@@ -48,14 +48,14 @@ impl Value {
     }
   }
 
-  pub(crate) fn into_list(self, span: &Span) -> Result<Vec<Value>> {
+  pub(crate) fn into_list(self, span: &Span) -> Result<List> {
     match self {
       Value::List(x) => Ok(x),
       value => Err(Error::new(span, format!("'{value}' is not a list"))),
     }
   }
 
-  pub(crate) fn list(&self, span: &Span) -> Result<&[Value]> {
+  pub(crate) fn list(&self, span: &Span) -> Result<&List> {
     if let Value::List(x) = self {
       Ok(x)
     } else {
@@ -100,11 +100,60 @@ impl Display for Value {
 impl Finalize for Value {}
 
 unsafe impl Trace for Value {
-  gc::custom_trace!(this, {
-    match this {
-      Self::Function(function) => unsafe { mark(function) },
-      Self::List(list) => unsafe { mark(list) },
+  fn finalize_glue(&self) {
+    Finalize::finalize(self);
+
+    if let Self::Function(function) = self {
+      function.finalize_glue();
+    }
+  }
+
+  unsafe fn root(&self) {
+    if let Self::Function(function) = self {
+      unsafe { function.root() };
+    }
+  }
+
+  unsafe fn trace(&self) {
+    match self {
+      Self::Function(function) => unsafe { function.trace() },
+      Self::List(list) => {
+        for value in list {
+          unsafe { value.trace() };
+        }
+      }
       Self::Boolean(_) | Self::Null | Self::Number(_) | Self::String(_) => {}
     }
-  });
+  }
+
+  unsafe fn unroot(&self) {
+    if let Self::Function(function) = self {
+      unsafe { function.unroot() };
+    }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn list_functions_survive_collection() {
+    let mut evaluator = Evaluator::from(Environment::default());
+
+    let Ok(Evaluation::Value(list)) = evaluator.evaluate(
+      &parse("fn foo() { bar = [fn() { 'baz' }]; return bar } foo()").unwrap(),
+    ) else {
+      panic!("expected value");
+    };
+
+    gc::force_collect();
+
+    evaluator.environment.add_symbol("qux", list);
+
+    assert_eq!(
+      evaluator.evaluate(&parse("qux[0]()").unwrap()),
+      Ok(Evaluation::Value(Value::String("baz".into()))),
+    );
+  }
 }

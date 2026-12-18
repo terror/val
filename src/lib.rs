@@ -7,6 +7,7 @@ use {
   decimal::Decimal,
   frame::Frame,
   gc::{Finalize, GcCell, Trace},
+  imbl::{GenericVector, shared_ptr::RcK},
   rug::{
     Complete, Float, Integer, Rational,
     float::{Constant, Round},
@@ -42,6 +43,7 @@ pub use {
   lexer::{Token, lex},
 };
 
+pub type List = GenericVector<Value, RcK>;
 pub type Result<T = (), E = Error> = std::result::Result<T, E>;
 pub type Spanned<T> = (T, Span);
 

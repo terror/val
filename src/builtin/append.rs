@@ -9,7 +9,7 @@ builtin! {
 
       let mut list = arguments.next().unwrap().into_list(payload.span)?;
 
-      list.push(arguments.next().unwrap());
+      list.push_back(arguments.next().unwrap());
 
       Ok(Value::List(list))
     }

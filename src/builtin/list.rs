@@ -14,7 +14,7 @@ builtin! {
             .map(|c| Value::String(c.to_string()))
             .collect(),
         ),
-        _ => Value::List(vec![value]),
+        _ => Value::List(once(value).collect()),
       })
     }
   }
