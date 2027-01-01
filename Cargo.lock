@@ -476,9 +476,9 @@ dependencies = [
 
 [[package]]
 name = "gmp-mpfr-sys"
-version = "1.7.1"
+version = "1.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7db155b537cb791b133341f99f68371d86ee7fa4c79aacfbc376d72d23c70531"
+checksum = "04507b6ecc8be9bb3ed657d1834b98b1e2e6207629732157feed01ecbb0d5a1d"
 dependencies = [
  "libc",
  "windows-sys 0.61.2",
@@ -880,9 +880,9 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "rug"
-version = "1.30.0"
+version = "1.31.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "07a8857882aec59d27254b02481c709327c13de6fad1da60bfc4f9783eaaa61e"
+checksum = "f9fb99a92aa67f58c9035a3d84681f198b4627998ea33009c0d90f21b0b28767"
 dependencies = [
  "az",
  "gmp-mpfr-sys",
